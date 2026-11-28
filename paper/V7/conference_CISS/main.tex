@@ -301,7 +301,7 @@ Max tier & 1.160 & 11.2 & 1.49 & 3.17 & 1.116 & 19.8 & 4.50 & 3.02 & 1.429 & 10.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_follower_conf.pdf}
-\caption{Model selection with stand-in MobileNetV2 tiers of $0.11$ to $2.04$~s on the STM32H747, 20 seeds with 95\% confidence bands. (a) Mean tier and (b) deadlines missed by the logit rule and the baselines against the remaining contact time when the request is made. (c) Utility against average backlog of the logit and hard rules for $V$ from $0.1$ to $50$.}
+\caption{Model selection with the stand-in int8 MobileNetV2 tiers ($0.11$ to $2.04$~s on the STM32H747), 20 seeds with 95\% confidence bands. (a) Mean tier and (b) share of deadlines missed (logarithmic; values below $0.1\%$ are drawn at the bottom) against the remaining contact time $\tau_n(t)$ when the request is made, in bins of $0.5$~s up to $4$~s. (c) Utility per request against the average backlog of the logit rule and of Tiny-BEV-Cache (hard rule) for $V$ from $0.1$ to $50$.}
 \label{fig:follower}
 \end{figure*}
 
