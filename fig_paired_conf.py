@@ -1,7 +1,7 @@
 import numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from paired import paired
-plt.rcParams.update({'font.size': 7.5, 'font.family': 'serif'})
+plt.rcParams.update({'font.size': 7.5, 'font.family': 'serif', 'pdf.fonttype': 42, 'ps.fonttype': 42})
 meths = [('oracle', 'Full-info.'), ('coop_lfu', 'Coop. LFU'), ('noncoop', 'Non-coop.'), ('tinybev', 'Logit rule'),
          ('cmarl', 'C-MARL'), ('lru_ft', 'Fixed tier'), ('energy_agnostic', 'Max tier')]
 cases = [('dair5', 'base', 'DAIR-V2X-C, default'), ('dair5_scarce', '[75, 400]', 'DAIR-V2X-C, 75 Mb/s'),

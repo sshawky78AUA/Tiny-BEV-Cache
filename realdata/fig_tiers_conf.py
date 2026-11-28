@@ -1,6 +1,6 @@
 import json, numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
-plt.rcParams.update({'font.size': 7.5, 'font.family': 'serif'})
+plt.rcParams.update({'font.size': 7.5, 'font.family': 'serif', 'pdf.fonttype': 42, 'ps.fonttype': 42})
 E = json.load(open('cross_eval.json')); T = json.load(open('tiers_intent_sim.json')); MO = json.load(open('motion_only.json'))
 lat = [0.1] + [d * 1e3 for d in T['d_h7']]
 fig, ax = plt.subplots(1, 2, figsize=(3.5, 1.9), sharey=True)
