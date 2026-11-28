@@ -139,11 +139,6 @@ R.~Xu, H.~Xiang, X.~Xia, X.~Han, J.~Li, J.~Ma, {OPV2V}: An open benchmark
   communication, in: Proc. IEEE International Conference on Robotics and
   Automation (ICRA), 2022.
 
-\bibitem{zhang2021emp}
-X.~Zhang, A.~Zhang, J.~Sun, X.~Zhu, Y.~E. Guo, F.~Qian, Z.~M. Mao, {EMP}:
-  Edge-assisted multi-vehicle perception, in: Proc. 27th Annual International
-  Conference on Mobile Computing and Networking (MobiCom), 2021.
-
 \bibitem{lin2025edgebev}
 Y.~Lin, H.~Xu, Z.~Yin, G.~Tan, Edge assisted low-latency cooperative {BEV}
   perception with progressive state estimation, IEEE Transactions on Mobile
