@@ -135,14 +135,14 @@ Proactive caching stores popular content near the users to cut backhaul load and
 \label{sec:model}
 A set $\mathcal{M}$ of RSUs sits at the intersections of a Manhattan grid (Fig.~\ref{fig:system_model}). RSU $m$ has a cache of capacity $C_m$ and reaches the RSUs $\mathcal{A}_m$ at adjacent intersections over X2/Xn links; all RSUs reach a central repository over a shared backhaul of rate $R_{\mathrm{bh}}$. The area around each intersection is divided into $S$ angular sectors with one BEV asset $o$ of size $b_o$ each; the assets of RSU $m$ form its catalog $\mathcal{O}_m$. RSUs with cameras or LiDAR build some assets live, and these always hit; the others are map-based and refreshed every $T_{\mathrm{ref}}$ slots while cached.
 
-\emph{Requests and deadlines.} Vehicle $n$ is active in slot $t$, $\delta_n(t)=1$, when it approaches its next RSU $m_n(t)$ and needs asset $o_n^*(t)\in\mathcal{O}_{m_n(t)}$. It shares the next RSU and, optionally, more of its route. Its remaining contact time $\tau_n(t)$, the distance to the intersection over its speed, is the deadline of the request. The vehicle holds $K$ classifier tiers with accuracy $A_k$, energy $e_k$, and latency $d_k$, all increasing in $k$, and may use only the tiers that leave at least $\tau_{\min}$ for delivery,
+Vehicle $n$ is active in slot $t$, $\delta_n(t)=1$, when it approaches its next RSU $m_n(t)$ and needs asset $o_n^*(t)\in\mathcal{O}_{m_n(t)}$. It shares the next RSU and, optionally, more of its route. Its remaining contact time $\tau_n(t)$, the distance to the intersection over its speed, is the deadline of the request. The vehicle holds $K$ classifier tiers with accuracy $A_k$, energy $e_k$, and latency $d_k$, all increasing in $k$, and may use only the tiers that leave at least $\tau_{\min}$ for delivery,
 \begin{equation}
 \mathcal{K}_n(t) = \{k : d_k \le \tau_n(t) - \tau_{\min}\}.
 \label{eq:feasible}
 \end{equation}
 Tier $k$ reports $o_n(t)=o_n^*(t)$ with probability $A_k$ and otherwise another asset of $\mathcal{O}_{m_n(t)}$ through a row-stochastic confusion matrix $M_k(o'|o)$. Each vehicle has a long-term budget $\bar E_n$ on its average energy $\mathbb{E}[\delta_n(t)e_{k_n(t)}]$; the energy of a tier is proportional to its inference time on the shared perception processor.
 
-\emph{Cooperative caching and congestion.} Let $x_{m,o}\in\{0,1\}$ indicate that RSU $m$ stores asset $o$; it may also store an asset of an adjacent RSU and forward it on request. With $\bar{\mathcal{A}}_m=\{m\}\cup\mathcal{A}_m$, a request hits, $H_n(t)=1$, if its asset is live or $\sum_{m'\in\bar{\mathcal{A}}_{m_n(t)}}x_{m',o_n(t)}\ge1$. The backhaul carries the misses, the refreshes $\eta^{\mathrm{ref}}$, and the insertions $\eta^{\mathrm{ins}}$:
+Let $x_{m,o}\in\{0,1\}$ indicate that RSU $m$ stores asset $o$; it may also store an asset of an adjacent RSU and forward it on request. With $\bar{\mathcal{A}}_m=\{m\}\cup\mathcal{A}_m$, a request hits, $H_n(t)=1$, if its asset is live or $\sum_{m'\in\bar{\mathcal{A}}_{m_n(t)}}x_{m',o_n(t)}\ge1$. The backhaul carries the misses, the refreshes $\eta^{\mathrm{ref}}$, and the insertions $\eta^{\mathrm{ins}}$:
 \begin{equation}
 \eta(t) = \sum_{n}\delta_n(t)\bigl(1-H_n(t)\bigr)b_{o_n(t)} + \eta^{\mathrm{ref}}(t) + \eta^{\mathrm{ins}}(t).
 \end{equation}
