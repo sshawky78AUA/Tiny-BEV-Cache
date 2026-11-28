@@ -98,6 +98,12 @@ S.~Park, C.~Park, S.~Jung, M.~Choi, and J.~Kim, ``Age-of-information aware
   contents caching and distribution for connected vehicles,'' arXiv:2210.01536,
   2022.
 
+\bibitem{zheng2018stackelberg}
+Z.~Zheng, L.~Song, Z.~Han, G.~Y. Li, and H.~V. Poor, ``A {Stackelberg} game
+  approach to proactive caching in large-scale mobile edge networks,''
+  \emph{IEEE Transactions on Wireless Communications}, vol.~17, no.~8, pp.
+  5198--5211, 2018.
+
 \bibitem{banbury2021mlperf}
 C.~Banbury, V.~J. Reddi, P.~Torelli, N.~Jeffries, C.~Kiraly, J.~Holleman
   \emph{et~al.}, ``{MLPerf Tiny} benchmark,'' in \emph{Proc. Neural Information
@@ -112,12 +118,6 @@ R.~Schubert, E.~Richter, and G.~Wanielik, ``Comparison and evaluation of
 S.~Lef{\`e}vre, D.~Vasquez, and C.~Laugier, ``A survey on motion prediction and
   risk assessment for intelligent vehicles,'' \emph{ROBOMECH Journal}, vol.~1,
   no.~1, 2014.
-
-\bibitem{zheng2018stackelberg}
-Z.~Zheng, L.~Song, Z.~Han, G.~Y. Li, and H.~V. Poor, ``A {Stackelberg} game
-  approach to proactive caching in large-scale mobile edge networks,''
-  \emph{IEEE Transactions on Wireless Communications}, vol.~17, no.~8, pp.
-  5198--5211, 2018.
 
 \bibitem{neely2010stochastic}
 M.~J. Neely, \emph{Stochastic Network Optimization with Application to

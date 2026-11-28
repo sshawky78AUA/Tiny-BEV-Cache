@@ -5,6 +5,7 @@
 \usepackage{cite}
 \usepackage{bm}
 \usepackage{url}
+\usepackage{balance}
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{positioning,calc,shapes,arrows.meta}
@@ -30,12 +31,12 @@ tadrous@gonzaga.edu}}
 \maketitle
 
 \begin{abstract}
-Roadside units (RSUs) at urban intersections can give connected vehicles bird's-eye-view (BEV) maps of the regions their sensors cannot see, but fetching each map from a central repository loads the backhaul just before vehicles enter the intersection. In Tiny-BEV-Cache, each vehicle infers the sector it needs with an on-board TinyML classifier and sends only that label, and adjacent RSUs cache the maps cooperatively. The classification errors of the vehicles shape the demand that the RSUs see, and the backhaul congestion shapes what each inference is worth. Each vehicle picks a classifier tier that fits its time to the intersection with a Lyapunov rule that meets a long-term energy budget. We show that no placement can make the cache worth more than the mean on-board accuracy allows, and that one copy per neighborhood is optimal. We train classifier tiers on DAIR-V2X-C and nuScenes and drive a SUMO simulation of the 3GPP urban grid with their measured confusion matrices. With either set of tiers, Tiny-BEV-Cache has the highest utility of the methods within budget, a 99th-percentile latency $21$ to $45\%$ below that of full-information placement, and up to $22\%$ less backhaul load than the baselines.
+Roadside units (RSUs) at urban intersections can give connected vehicles bird's-eye-view (BEV) maps of the regions their sensors cannot see, but fetching each map from a central repository loads the backhaul just before the vehicles enter the intersection. In Tiny-BEV-Cache, each vehicle infers the sector it needs with an on-board TinyML classifier and sends only that label, and adjacent RSUs cache the maps cooperatively. The vehicles' classification errors shape the demand the RSUs see, and the backhaul congestion shapes what each inference is worth. We model this coupling as a Stackelberg game, give each vehicle a Lyapunov rule that picks a classifier tier fitting its time to the intersection within an energy budget, and prove that no placement can make the cache worth more than the mean on-board accuracy allows. We train classifier tiers on DAIR-V2X-C and nuScenes and drive a SUMO simulation of the 3GPP urban grid with their measured confusion matrices. With either set of tiers, Tiny-BEV-Cache has the highest utility of the methods within budget, a 99th-percentile latency $21$ to $45\%$ below that of full-information placement, and up to $22\%$ less backhaul load than the baselines. On slow tiers, the deadline-aware rule meets at least $98\%$ of the deadlines, against as few as $72\%$ without it.
 \end{abstract}
 
 \begin{figure*}[t]
 \centering
-\resizebox{0.72\textwidth}{!}{%
+\resizebox{0.78\textwidth}{!}{%
 \begin{tikzpicture}[
     font=\footnotesize,
     road/.style={line width=5pt, draw=gray!35},
@@ -115,33 +116,34 @@ energy queue $Z_n$
 \end{figure*}
 
 \section{Introduction}
-Connected vehicles in cities must perceive hazards that their own sensors cannot see, such as cross traffic hidden by a building corner. BEV semantic maps are the standard representation for this task \cite{philion2020lift, li2022bevformer}, and RSUs at intersections can complete a vehicle's view with BEV assets of the regions it cannot observe \cite{xu2022v2xvit, hu2022where2comm}. The assets of an intersection are too large to broadcast to every approaching vehicle, and fetching each requested asset from the repository congests the backhaul in the seconds before a vehicle enters the intersection.
+Connected vehicles in cities must perceive hazards that their own sensors cannot see, such as cross traffic hidden by a building corner. BEV maps are the standard representation for this task \cite{philion2020lift, li2022bevformer}, and RSUs at intersections can complete a vehicle's view with BEV assets of the regions it cannot observe \cite{xu2022v2xvit, hu2022where2comm}. The assets of an intersection are too large to broadcast to every approaching vehicle, and fetching each requested asset from the repository congests the backhaul in the seconds before a vehicle enters the intersection.
 
-Edge caching keeps popular content near the users \cite{bastug2014living, mao2017survey}, and vehicular schemes prefetch content along predicted paths \cite{yu2021mobility, qiao2020deep}. These schemes treat each request as an accurate observation of demand. A vehicle that needs a BEV asset, however, must first infer which sector of the intersection it needs, and a vehicle with a microcontroller-class processor, such as a car with driver-assistance functions, a bus, or a two-wheeler, does so with TinyML \cite{warden2019tinyml, lin2020mcunet}. Smaller models misclassify more often, and a wrong label is a request for the wrong asset. Each vehicle thus decides how much inference energy to spend, its accuracy shapes the demand at the RSUs, and the RSUs' placement decides which requests load the shared backhaul. The asset is useful only if it arrives before the vehicle reaches the intersection, so faster vehicles have shorter deadlines.
+Edge caching keeps popular content near the users \cite{bastug2014living, mao2017survey}, and vehicular schemes prefetch content along predicted paths \cite{yu2021mobility, qiao2020deep}. These schemes treat each request as an accurate observation of demand. A vehicle that needs a BEV asset must first infer which sector of the intersection it needs, and a car with driver-assistance functions, a bus, or a two-wheeler does so on a microcontroller-class processor with TinyML \cite{warden2019tinyml, lin2020mcunet}. Smaller models misclassify more often, and a wrong label is a request for the wrong asset. Each vehicle thus decides how much inference energy to spend, its accuracy shapes the demand at the RSUs, and the RSUs' placement decides which requests load the shared backhaul. The asset is useful only if it arrives before the vehicle reaches the intersection, so a fast vehicle has a short deadline and cannot always afford a slow, accurate model.
 
-This paper presents the main model, results, and evaluation of Tiny-BEV-Cache:
+We make four contributions:
 \begin{itemize}
-\item A caching model with classification-dependent demand and per-request deadlines, solved by a Lyapunov rule on each vehicle and a cooperative greedy placement at the RSUs (Sections~\ref{sec:model}--\ref{sec:scheme}).
-\item A bound showing that the value of any placement is limited by the mean on-board accuracy (Proposition~\ref{prop:inference}).
-\item Classifier tiers trained on DAIR-V2X-C \cite{yu2022dairv2x} and nuScenes \cite{caesar2020nuscenes}, and a simulation driven by their measured confusion matrices and estimated microcontroller latencies (Sections~\ref{sec:tiers}--\ref{sec:eval}).
+\item A caching model with classification-dependent demand and per-request deadlines, solved by a deadline-aware Lyapunov rule on each vehicle and a cooperative greedy placement at the RSUs (Sections~\ref{sec:model} and \ref{sec:scheme}).
+\item Analysis: one copy per neighborhood is optimal; the follower equilibrium is unique under a deadline-dependent contraction condition; and the value of any placement is bounded by the mean on-board accuracy (Section~\ref{sec:scheme}).
+\item Classifier tiers trained on real trajectories from DAIR-V2X-C \cite{yu2022dairv2x} and nuScenes \cite{caesar2020nuscenes}, compared with a physics model and a motion-only model (Section~\ref{sec:tiers}).
+\item An evaluation on the 3GPP urban grid driven by the measured confusion matrices, against full-information placement and learning-based baselines, with paired confidence intervals (Section~\ref{sec:eval}).
 \end{itemize}
 The code, the data pipelines, and all results are public.\footnote{\url{https://github.com/sshawky78AUA/Tiny-BEV-Cache}}
 
 \section{Related Work}
-Proactive caching uses popularity estimates to cut backhaul load and delay \cite{bastug2014living, mao2017survey}; vehicular schemes add cooperation among RSUs and learned popularity \cite{qiao2020deep, yu2021mobility, wu2023mobility}, and RSUs can cache road-environment content under freshness constraints \cite{park2022aoi}. All treat each request as an accurate observation of demand. Cooperative perception fills occluded regions with roadside or other vehicles' features \cite{xu2022v2xvit, hu2022where2comm}, and DAIR-V2X provides real vehicle-infrastructure data at intersections \cite{yu2022dairv2x}, but these methods do not reuse content across vehicles. TinyML brings neural networks to microcontrollers \cite{warden2019tinyml, lin2020mcunet, banbury2021mlperf} and optimizes the device alone. Where a vehicle will drive is predicted by physics models \cite{schubert2008motion} or learned models that also use the scene \cite{lefevre2014survey}. Tiny-BEV-Cache joins these lines: the requests come from on-board classifiers whose accuracy the vehicles choose under deadlines and energy budgets.
+Proactive caching uses popularity estimates to cut backhaul load and delay \cite{bastug2014living, mao2017survey}. Vehicular schemes add cooperation among RSUs and learned popularity \cite{qiao2020deep, yu2021mobility, wu2023mobility}, RSUs can cache road-environment content under freshness constraints \cite{park2022aoi}, and Stackelberg games have modeled pricing and placement between caches and users \cite{zheng2018stackelberg}. In all of them a request reveals the true demand. Cooperative perception fills occluded regions with features from roadside units or other vehicles \cite{xu2022v2xvit, hu2022where2comm}, and DAIR-V2X provides real vehicle-infrastructure data at intersections \cite{yu2022dairv2x}; these methods do not reuse content across vehicles. TinyML brings neural networks to microcontrollers \cite{warden2019tinyml, lin2020mcunet, banbury2021mlperf} and optimizes the device alone, without the cost a wrong output imposes on the network. Where a vehicle will drive is predicted by physics models \cite{schubert2008motion} or by learned models that also use the scene \cite{lefevre2014survey}. Tiny-BEV-Cache joins these lines: requests come from on-board classifiers whose accuracy the vehicles choose under deadlines and energy budgets.
 
 \section{System Model}
 \label{sec:model}
-A set $\mathcal{M}$ of RSUs sits at the intersections of a Manhattan grid, RSU $m$ has a cache of capacity $C_m$, and $\mathcal{A}_m$ is the set of RSUs at adjacent intersections, joined to $m$ by X2/Xn links. All RSUs reach a central repository over a shared backhaul of rate $R_{\mathrm{bh}}$. The area around each intersection is divided into $S$ angular sectors, each with one BEV asset $o$ of size $b_o$; the assets of RSU $m$ form its catalog $\mathcal{O}_m$, and RSUs with cameras or LiDAR build some of them live, so those always hit.
+A set $\mathcal{M}$ of RSUs sits at the intersections of a Manhattan grid (Fig.~\ref{fig:system_model}). RSU $m$ has a cache of capacity $C_m$ and reaches the RSUs $\mathcal{A}_m$ at adjacent intersections over X2/Xn links; all RSUs reach a central repository over a shared backhaul of rate $R_{\mathrm{bh}}$. The area around each intersection is divided into $S$ angular sectors with one BEV asset $o$ of size $b_o$ each; the assets of RSU $m$ form its catalog $\mathcal{O}_m$. RSUs with cameras or LiDAR build some assets live, and these always hit; the others are map-based and refreshed every $T_{\mathrm{ref}}$ slots while cached.
 
-\emph{Requests and deadlines.} Vehicle $n$ is active in slot $t$, $\delta_n(t)=1$, when it approaches its next RSU $m_n(t)$ and needs asset $o_n^*(t)\in\mathcal{O}_{m_n(t)}$. Its remaining contact time $\tau_n(t)$, the distance to the intersection over its speed, is the deadline of the request. The vehicle holds $K$ classifier tiers with accuracy $A_k$, energy $e_k$, and latency $d_k$, all increasing in $k$, and may use only the tiers that leave at least $\tau_{\min}$ for delivery,
+\emph{Requests and deadlines.} Vehicle $n$ is active in slot $t$, $\delta_n(t)=1$, when it approaches its next RSU $m_n(t)$ and needs asset $o_n^*(t)\in\mathcal{O}_{m_n(t)}$. It shares the next RSU and, optionally, more of its route. Its remaining contact time $\tau_n(t)$, the distance to the intersection over its speed, is the deadline of the request. The vehicle holds $K$ classifier tiers with accuracy $A_k$, energy $e_k$, and latency $d_k$, all increasing in $k$, and may use only the tiers that leave at least $\tau_{\min}$ for delivery,
 \begin{equation}
 \mathcal{K}_n(t) = \{k : d_k \le \tau_n(t) - \tau_{\min}\}.
 \label{eq:feasible}
 \end{equation}
-Tier $k_n(t)$ reports $o_n(t)=o_n^*(t)$ with probability $A_{k_n(t)}$ and otherwise another asset of $\mathcal{O}_{m_n(t)}$ through a row-stochastic confusion matrix $M_k(o'|o)$. Each vehicle has a long-term budget $\bar E_n$ on its average energy $\mathbb{E}[\delta_n(t)e_{k_n(t)}]$.
+Tier $k$ reports $o_n(t)=o_n^*(t)$ with probability $A_k$ and otherwise another asset of $\mathcal{O}_{m_n(t)}$ through a row-stochastic confusion matrix $M_k(o'|o)$. Each vehicle has a long-term budget $\bar E_n$ on its average energy $\mathbb{E}[\delta_n(t)e_{k_n(t)}]$; the energy of a tier is proportional to its inference time on the shared perception processor.
 
-\emph{Cooperative caching.} Let $x_{m,o}\in\{0,1\}$ indicate that RSU $m$ stores asset $o$; RSU $m$ may also store an asset of an adjacent RSU and forward it on request. With $\bar{\mathcal{A}}_m=\{m\}\cup\mathcal{A}_m$, a request hits, $H_n(t)=1$, if the asset is live or $\sum_{m'\in\bar{\mathcal{A}}_{m_n(t)}}x_{m',o_n(t)}\ge1$. Each cached asset is refreshed every $T_{\mathrm{ref}}$ slots. The backhaul carries the missed requests, the refreshes $\eta^{\mathrm{ref}}$, and the insertions $\eta^{\mathrm{ins}}$:
+\emph{Cooperative caching and congestion.} Let $x_{m,o}\in\{0,1\}$ indicate that RSU $m$ stores asset $o$; it may also store an asset of an adjacent RSU and forward it on request. With $\bar{\mathcal{A}}_m=\{m\}\cup\mathcal{A}_m$, a request hits, $H_n(t)=1$, if its asset is live or $\sum_{m'\in\bar{\mathcal{A}}_{m_n(t)}}x_{m',o_n(t)}\ge1$. The backhaul carries the misses, the refreshes $\eta^{\mathrm{ref}}$, and the insertions $\eta^{\mathrm{ins}}$:
 \begin{equation}
 \eta(t) = \sum_{n}\delta_n(t)\bigl(1-H_n(t)\bigr)b_{o_n(t)} + \eta^{\mathrm{ref}}(t) + \eta^{\mathrm{ins}}(t).
 \end{equation}
@@ -149,66 +151,61 @@ A missed asset arrives in time with a probability that falls as the drain time $
 \begin{equation}
 \phi_n(t) = \delta_n(t)\,C_n(t)\bigl[H_n(t) + \bigl(1-H_n(t)\bigr)e^{-\epsilon_n(t)\eta(t)}\bigr],
 \end{equation}
-with $C_n(t)=\mathbf{1}[o_n(t)=o_n^*(t)]$ and $\epsilon_n(t)=1/(R_{\mathrm{bh}}\tau_n(t))$. The vehicle's reward is $r_n(t)=\delta_n(t)\lambda_1A_{k_n(t)}+\lambda_2\phi_n(t)$. The RSUs (the leader) choose the placement to minimize the long-term backhaul load, and the vehicles (the followers) choose their tiers to maximize their long-term reward within their budgets, which forms a single-leader multi-follower Stackelberg game \cite{zheng2018stackelberg}.
+with $C_n(t)=\mathbf{1}[o_n(t)=o_n^*(t)]$ and $\epsilon_n(t)=1/(R_{\mathrm{bh}}\tau_n(t))$; a miss costs a fast vehicle more than a slow one. Vehicle $n$ earns $r_n(t)=\delta_n(t)\lambda_1A_{k_n(t)}+\lambda_2\phi_n(t)$. The RSUs, the leader, choose the placement to minimize the long-term backhaul load. The vehicles, the followers, choose their tiers to maximize their long-term reward within their budgets. The coupling runs both ways: the tiers set the accuracy and hence the demand the RSUs observe, and the placement sets the hits and hence every vehicle's delivery quality.
 
-\section{The Tiny-BEV-Cache Scheme}
+\section{The Tiny-BEV-Cache Scheme and Its Analysis}
 \label{sec:scheme}
 \emph{Vehicles.} Each vehicle keeps a virtual energy queue
 \begin{equation}
 Z_n(t+1) = \max\bigl[Z_n(t) + \delta_n(t)e_{k_n(t)} - (1-\theta)\bar E_n,\,0\bigr]
 \end{equation}
-and, when active, runs the tier
+and, when active, runs the drift-plus-penalty choice \cite{neely2010stochastic}
 \begin{equation}
 k_n(t) = \argmax_{k\in\mathcal{K}_n(t)} \bigl\{V\bigl(\lambda_1A_k + \lambda_2\tilde\phi_{n,k}\bigr) - Z_n(t)e_k\bigr\},
 \label{eq:rule}
 \end{equation}
-the drift-plus-penalty choice \cite{neely2010stochastic}, where $\tilde\phi_{n,k}$ is the expected quality of tier $k$ computed from $M_k$, the intent estimates and cache state that the RSU broadcasts, and a smoothed congestion feedback. The rule costs $O(KS)$ per request. A logit version with temperature $\nu>0$ makes the follower equilibrium unique under a deadline-dependent contraction condition; here we evaluate the hard rule \eqref{eq:rule}, which had the higher utility.
+where $\tilde\phi_{n,k}$ is the expected quality of tier $k$, computed from $M_k$, the intent estimates and cache state that the RSU broadcasts, and a smoothed congestion feedback; the rule costs $O(KS)$ per request. A logit version draws tier $k$ with probability proportional to $\exp(\tilde u_{n,k}/\nu)$, where $\tilde u_{n,k}$ is the term in braces divided by $V$; \eqref{eq:rule} is its limit $\nu\to0$.
 
-\begin{theorem}
-\label{thm:main}
-Let every budget cover the cheapest tier, $(1-\theta)\bar E_n > a_ne_1$, where $a_n$ bounds the activity probability. Then, for the logit rule with any $\nu>0$ and every vehicle, (i) $\frac1T\sum_{t\le T}\delta_n(t)e_{k_n(t)}\le(1-\theta)\bar E_n+Z_n(T+1)/T$ on every sample path, with $\mathbb{E}[Z_n(T+1)]=O(\sqrt{VT})$, so the budget is met in expectation for large $T$; (ii) with a fixed cache and congestion, the time-average reward is within $B_n/V+\nu\ln K+2\lambda_2\zeta_n$ of the best stationary tier policy within the budget, where $B_n$ is a constant and $\zeta_n$ the error of $\tilde\phi_{n,k}$; and (iii) with the logit rule and exact congestion information, the follower equilibrium is unique if $\kappa=\max_n\frac{\lambda_2\bar w_n}{4\nu}\sum_{j\ne n}a_j\bar c_j(\epsilon_n)<1$, where $\bar w_n$ and $\bar c_j$ bound the quality a vehicle gains on a miss and the congestion a miss imposes.
-\end{theorem}
-Part (iii) depends on the deadlines through $\epsilon_n$: a fast vehicle gains little from a miss whatever the others do, and a slow vehicle is barely hurt by the others' misses, so both limit the coupling. The hard rule \eqref{eq:rule} is the limit $\nu\to0$. The proofs, which follow the drift-plus-penalty argument \cite{neely2010stochastic} and a contraction of the logit best response \cite{mckelvey1995quantal}, are in the extended version of this work.
-
-\emph{RSUs.} Every $T_{\mathrm{c}}$ slots, each RSU estimates the request rate $\omega_m^o$ of its assets from the requests it receives per approach direction and places assets greedily by the net saving per MB, $\omega_m^o - 1/T_{\mathrm{ref}} - (1-y_{m,o})/T_{\mathrm{h}}$, where $y_{m,o}$ indicates that the neighborhood of $m$ already holds $o$ and the last term charges a new insertion over a horizon $T_{\mathrm{h}}$. An asset stays with its current host if it fits, and otherwise goes to its own RSU or to the neighbor with the most free space.
+\emph{RSUs.} Every $T_{\mathrm{c}}$ slots, each RSU estimates the request rate $\omega_m^o$ of its assets per approach direction and places assets greedily by their net saving per MB, $\omega_m^o - 1/T_{\mathrm{ref}} - (1-y_{m,o})/T_{\mathrm{h}}$. Here $y_{m,o}$ indicates that the neighborhood of $m$ already holds $o$, and the last term charges a new insertion over a horizon $T_{\mathrm{h}}$, which stops the cache from churning for requests that will not return. An asset stays with its current host if it fits and otherwise goes to its own RSU or the neighbor with the most free space.
 
 \begin{lemma}
 \label{lem:onecopy}
-Every placement that minimizes the backhaul load stores each map-based asset of RSU $m$ at most once, and only within $\bar{\mathcal{A}}_m$; the placement problem is NP-hard.
+Every placement that minimizes the backhaul load stores each map-based asset of RSU $m$ at most once, and only within $\bar{\mathcal{A}}_m$. The placement problem is NP-hard.
 \end{lemma}
 \begin{proof}
-A second copy in $\bar{\mathcal{A}}_m$, or a copy outside it, serves no extra request and adds refresh traffic. With one RSU the problem is a 0-1 knapsack.
+A second copy in $\bar{\mathcal{A}}_m$, or a copy outside it, serves no extra request and adds refresh traffic. With one RSU, the problem is a 0-1 knapsack.
 \end{proof}
+
+\begin{theorem}
+\label{thm:main}
+Let every budget cover the cheapest tier, $(1-\theta)\bar E_n > a_ne_1$, where $a_n$ bounds the activity probability. For the logit rule with any $\nu>0$:
+(i) $\frac1T\sum_{t\le T}\delta_n(t)e_{k_n(t)}\le(1-\theta)\bar E_n+Z_n(T+1)/T$ on every sample path, and $\mathbb{E}[Z_n(T+1)]=O(\sqrt{VT})$;
+(ii) with a fixed cache and congestion, the time-average reward is within $B_n/V+\nu\ln K+2\lambda_2\zeta_n$ of the best stationary tier policy within the budget, where $B_n$ is a constant and $\zeta_n$ the error of $\tilde\phi_{n,k}$;
+(iii) with exact congestion information, the follower equilibrium is unique if
+\begin{equation}
+\kappa=\max_n\frac{\lambda_2\bar w_n}{4\nu}\sum_{j\ne n}a_j\bar c_j(\epsilon_n)<1,
+\label{eq:kappa}
+\end{equation}
+where $\bar w_n$ bounds the quality vehicle $n$ gains from a miss and $\bar c_j(\epsilon_n)$ the congestion a miss of vehicle $j$ imposes on it.
+\end{theorem}
+Parts (i) and (ii) follow the drift-plus-penalty argument with an additive estimation error \cite{neely2010stochastic}, and part (iii) shows that the logit best response is a contraction with modulus $\kappa$ \cite{mckelvey1995quantal}; the proofs are in the extended version of this work. The deadlines limit the coupling in \eqref{eq:kappa} from both sides: a fast vehicle gains little from a miss whatever the others do, and a slow vehicle is barely hurt by the others' misses.
 
 \emph{How accuracy limits the cache.} Let $\bar A=\sum_k\pi_kA_k$ be the mean accuracy of the requests under the tier mix $\pi$, $q_{m,v}$ the distribution of true intents at RSU $m$ from direction $v$, $w_{m,v}$ the share of requests there, and $H(f)=\max_{\mathbf{X}}\sum_{m,v}w_{m,v}\sum_of_{m,v,o}\,y_{m,o}(\mathbf{X})$ the largest share of a demand $f$ that any placement can hold. The semantic hit ratio $\mathrm{SH}$ counts requests that are correct and hit.
 
 \begin{proposition}
 \label{prop:inference}
-If the tier a vehicle runs does not depend on the asset it needs, then $\mathrm{SH}(\mathbf{X})\le\bar A\,H(q)$ for every placement $\mathbf{X}$. If tier $k$ has accuracy $A_k(o)$ for asset $o$, then $\mathrm{SH}(\mathbf{X})\le H(q\circ\bar A)$ with $\bar A(o)=\sum_k\pi_kA_k(o)$.
+If the tier a vehicle runs does not depend on the asset it needs, then $\mathrm{SH}(\mathbf{X})\le\bar A\,H(q)$ for every placement $\mathbf{X}$. If tier $k$ has accuracy $A_k(o)$ for asset $o$, then $\mathrm{SH}(\mathbf{X})\le H(q\circ\bar A)$, where $\bar A(o)=\sum_k\pi_kA_k(o)$.
 \end{proposition}
 \begin{proof}
-A request is a semantic hit when its label is correct, with probability $\bar A$ independent of the needed asset, and that asset is held, so $\mathrm{SH}(\mathbf{X})=\bar A\sum_{m,v}w_{m,v}\sum_oq_{m,v,o}y_{m,o}(\mathbf{X})\le\bar A H(q)$. With asset-dependent accuracy, $\bar A$ moves inside the sum over $o$.
+A request is a semantic hit when its label is correct, with probability $\bar A$ independent of the needed asset, and that asset is held, so $\mathrm{SH}(\mathbf{X})=\bar A\sum_{m,v}w_{m,v}\sum_oq_{m,v,o}y_{m,o}(\mathbf{X})\le\bar A H(q)$. With asset-dependent accuracy, $\bar A(o)$ moves inside the sum over $o$.
 \end{proof}
-No placement, cooperative or not, can make the cache worth more to the vehicles than $\bar A$ times its value with perfect classifiers, so the energy the vehicles spend on accuracy and the cache are complements.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_paired_conf.pdf}
-\caption{Paired gains of Tiny-BEV-Cache over each method, in percent of that method's value, with the tiers trained on each dataset (10 seeds, 95\% confidence intervals). Default: $N=200$, $200$~Mb/s; $75$~Mb/s: $N=400$.}
-\label{fig:paired}
-\end{figure*}
-
-\section{Classifier Tiers Trained on Real Driving Data}
-\label{sec:tiers}
-\emph{Task.} The asset a vehicle needs covers the part of the intersection it is about to drive into. From the recorded ego poses we label each frame with the sector, among $S=40$ sectors of $9^\circ$, of the vehicle's path $25$~m ahead within $8$~s, and drop stopped or slow frames. DAIR-V2X-C gives $4{,}795$ frames in $69$ sequences, with poses from its LiDAR-to-NovAtel-to-world calibration; nuScenes gives $17{,}488$ frames in $695$ scenes. A tier sees a $64\times64$ BEV grid of $2.5$~m cells with vehicles, vulnerable road users, and vehicle headings from the vehicle-side labels, limited to the same field of view in both datasets, and a $14$-element vector of the vehicle's last second of motion, speed, and yaw rate.
-
-\emph{Tiers.} Each network tier has four blocks of a $3\times3$ convolution, a depthwise $3\times3$ convolution, and max pooling, with width $w\in\{4,8,16,32\}$, joined with an embedding of the motion vector ($1.8$M to $63.7$M MACs). From the time per MAC of ST's int8 MobileNetV2 benchmarks on the STM32H747 \cite{stmodelzoo}, we estimate their latencies at $9.9$ to $311.5$~ms. A physics tier extrapolates the current speed and yaw rate along an arc (constant turn rate and velocity \cite{schubert2008motion}) and costs almost nothing. We evaluate by $5$-fold cross-validation grouped by sequence or scene.
+No placement, cooperative or not, makes the cache worth more to the vehicles than $\bar A$ times its value with perfect classifiers, so the energy the vehicles spend on accuracy and the cache capacity the RSUs provide are complements.
 
 \begin{table}[t]
 \centering
 \caption{Sector accuracy (\%), cross-validation grouped by sequence or scene. Turn: frames whose needed sector is not straight ahead.}
 \label{tab:tiers}
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 & & & \multicolumn{2}{c}{DAIR-V2X-C} & \multicolumn{2}{c}{nuScenes} \\
@@ -226,46 +223,117 @@ $w=32$ & 63.7M & 311.5 ms & 60.0 & 26.9 & 73.8 & 20.4 \\
 \end{tabular}
 \end{table}
 
-\emph{Findings.} Table~\ref{tab:tiers} gives the results. On DAIR-V2X-C the tiers form a ladder on turning frames, $46\%$ of the frames: $w=32$ gains $11.7$ points over the physics tier ($95\%$ interval $5.1$ to $17.9$, resampling sequences). Overall top-1 differences stay within the sampling noise of $69$ sequences. Gradient-boosted trees on the motion vector alone match the networks, so with ground-truth objects the object map adds no accuracy we can measure. On nuScenes, $74\%$ straight, no tier beats always predicting straight by more than $1.3$ points. The tiers do not transfer between the datasets, and int8 quantization changes $0.9$ to $3.1\%$ of the predictions.
-
-\section{Evaluation}
-\label{sec:eval}
-\emph{Setup.} We simulate the $5\times5$ urban grid of 3GPP TR 37.885 \cite{3gpp37885} with SUMO \cite{lopez2018sumo}, $25$ RSUs, $S=40$ assets of $0.25$ to $2.5$~MB per intersection, caches of $15\%$ of the map-based volume, $T_{\mathrm{ref}}=300$~s, and Zipf intents that change every $25$~min. Access links follow the TR 37.885 urban model. The five tiers of each dataset enter through their angular error profiles $p_k(\delta)$, the share of test frames predicted $\delta$ sectors from the true one, as $M_k(o'|o)=p_k((o'-o)\bmod S)$, with the latencies above. The default scenario has $N=200$ vehicles and $R_{\mathrm{bh}}=200$~Mb/s, and the scarce one $N=400$ and $75$~Mb/s; each runs $10$ seeds that all methods share. We compare with Full-information placement, which knows the true demand and all routes; Cooperative LFU; Non-cooperative caching; the logit vehicle rule ($\nu=0.2$); C-MARL, learning-based caching \cite{zhong2020deep} with constrained Q-learning over the tiers; Fixed tier, the largest tier within the budget, with LRU caches; and Max tier, which always runs the largest tier.
-
-
-
 \begin{table}[t]
 \centering
-\caption{Scarce backhaul ($N=400$, $75$~Mb/s), 10 seeds. U: utility; BH: backhaul load (MB/s); p99: 99th-percentile latency (s); $E/\bar E$: energy over budget.}
-\label{tab:sim}
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabular}{@{}lcccc|cccc@{}}
+\caption{Simulation scenario}
+\label{tab:params}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
 \toprule
-& \multicolumn{4}{c|}{DAIR-V2X-C tiers} & \multicolumn{4}{c}{nuScenes tiers} \\
-Method & U & BH & p99 & $E/\bar E$ & U & BH & p99 & $E/\bar E$ \\
-\midrule
-Tiny-BEV-Cache & 1.113 & 19.9 & 4.27 & 0.57 & 1.421 & 18.8 & 4.04 & 0.29 \\
-\midrule
-Logit rule & 1.090 & 20.0 & 4.32 & 0.62 & 1.391 & 18.9 & 4.10 & 0.59 \\
-Full-info. & 1.097 & 20.1 & 5.58 & 0.62 & 1.400 & 19.0 & 5.54 & 0.59 \\
-Coop.\ LFU & 1.089 & 21.1 & 6.38 & 0.62 & 1.390 & 19.8 & 5.63 & 0.59 \\
-Non-coop. & 1.086 & 21.7 & 4.47 & 0.62 & 1.386 & 20.4 & 4.25 & 0.59 \\
-C-MARL & 1.087 & 21.8 & 4.50 & 0.43 & 1.399 & 20.5 & 4.25 & 0.41 \\
-Fixed tier & 1.072 & 24.8 & 4.89 & 0.29 & 1.379 & 24.0 & 4.78 & 0.29 \\
-Max tier & 1.116 & 19.8 & 4.50 & 3.02 & 1.379 & 18.8 & 4.32 & 3.02 \\
+Road grid, signals & $5\times5$ TR 37.885 grid; $90$~s fixed-time \\
+Vehicles & $N=200$ (default) or $400$, plus $400$ background \\
+RSUs, radio & $25$ at intersections; $6$~GHz, $20$~MHz, TR 37.885 \\
+Backhaul, X2/Xn & $200$~Mb/s (default) or $75$~Mb/s; $1$~Gb/s \\
+Assets & $S=40$ per intersection, $b_o\sim\mathcal{U}[0.25,2.5]$~MB \\
+Caches, refresh & $15\%$ of map-based volume; $T_{\mathrm{ref}}=300$~s \\
+Demand & Zipf per approach; $30\%$ change every $25$~min \\
+Control & $V=2$, $\bar E_n=0.2\,a_nE_{\max}$, $\tau_{\min}=1$~s, $T_{\mathrm{c}}=30$~s \\
+Runs & $6{,}000$~s of $1$~s slots, $10$ seeds per point \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\emph{Results.} Table~\ref{tab:sim} and Fig.~\ref{fig:paired} give the results. With either set of tiers, Tiny-BEV-Cache has the highest utility of the methods within their budgets, and its gains over each of them exceed their $95\%$ confidence intervals: $1.1$ to $3.8\%$ in utility. The largest gains are in the latency tail and the backhaul load. Full-information placement and Cooperative LFU keep inserting assets whose fetches queue on the backhaul, and Tiny-BEV-Cache cuts their 99th-percentile latency by $41$ to $46\%$ in the default scenario and $23$ to $33\%$ with scarce backhaul. Against Non-cooperative caching, C-MARL, and Fixed tier it carries $6$ to $22\%$ less backhaul load; sharing caches with adjacent RSUs raises the hit ratio from $37.5$ to $43.7\%$ with the DAIR-V2X-C tiers.
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_tiers_conf.pdf}
+\caption{Accuracy of the tiers against their estimated STM32H747 latency; the physics tier is drawn at the left. Dotted lines: motion-only trees.}
+\label{fig:tiers}
+\end{figure}
 
-The vehicle rule adapts to the tiers it is given. With the nuScenes tiers, whose larger networks are no more accurate, it uses $0.30$ of its budget, $52\%$ less energy than the logit rule and $36\%$ less than C-MARL, and Max tier has $3.4\%$ less utility at ten times the energy. With the DAIR-V2X-C tiers it spends more of its budget, where the larger networks recognize turns better, and comes within $0.3\%$ of the utility of Max tier with $81\%$ less energy. Proposition~\ref{prop:inference} holds in these runs: with perfect classifiers the same placement reaches a hit ratio of $0.518$, and with the DAIR-V2X-C tiers ($\bar A=0.595$) the semantic hit ratio is $0.297$, within $4\%$ of $\bar A\cdot0.518$.
+\begin{table*}[t]
+\centering
+\caption{Results with the tiers trained on each dataset, 10 seeds. Default: $N=200$, $200$~Mb/s; scarce: $N=400$, $75$~Mb/s. U: utility per request; BH: backhaul load (MB/s); p99: 99th-percentile latency (s); $E/\bar E$: energy over budget.}
+\label{tab:sim}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}l|cccc|cccc|cccc|cccc@{}}
+\toprule
+& \multicolumn{8}{c|}{DAIR-V2X-C tiers} & \multicolumn{8}{c}{nuScenes tiers} \\
+& \multicolumn{4}{c|}{Default} & \multicolumn{4}{c|}{Scarce backhaul} & \multicolumn{4}{c|}{Default} & \multicolumn{4}{c}{Scarce backhaul} \\
+Method & U & BH & p99 & $E/\bar E$ & U & BH & p99 & $E/\bar E$ & U & BH & p99 & $E/\bar E$ & U & BH & p99 & $E/\bar E$ \\
+\midrule
+Tiny-BEV-Cache & 1.161 & 11.2 & 1.24 & 0.61 & 1.113 & 19.9 & 4.27 & 0.57 & 1.479 & 10.7 & 1.17 & 0.30 & 1.421 & 18.8 & 4.04 & 0.29 \\
+\midrule
+Logit rule & 1.137 & 11.3 & 1.29 & 0.67 & 1.090 & 20.0 & 4.32 & 0.62 & 1.448 & 10.8 & 1.25 & 0.63 & 1.391 & 18.9 & 4.10 & 0.59 \\
+Full-information & 1.141 & 11.8 & 2.11 & 0.67 & 1.097 & 20.1 & 5.58 & 0.62 & 1.453 & 11.2 & 2.11 & 0.63 & 1.400 & 19.0 & 5.54 & 0.59 \\
+Cooperative LFU & 1.137 & 12.4 & 2.30 & 0.67 & 1.089 & 21.1 & 6.38 & 0.62 & 1.447 & 11.6 & 2.02 & 0.63 & 1.390 & 19.8 & 5.63 & 0.59 \\
+Direction-agnostic & 1.138 & 11.3 & 1.31 & 0.67 & 1.090 & 20.3 & 4.61 & 0.62 & 1.449 & 10.7 & 1.25 & 0.63 & 1.392 & 19.1 & 4.32 & 0.59 \\
+Non-cooperative & 1.135 & 12.1 & 1.33 & 0.67 & 1.086 & 21.7 & 4.47 & 0.62 & 1.444 & 11.5 & 1.28 & 0.63 & 1.386 & 20.4 & 4.25 & 0.59 \\
+\midrule
+C-MARL & 1.138 & 12.2 & 1.38 & 0.51 & 1.087 & 21.8 & 4.50 & 0.43 & 1.458 & 11.4 & 1.30 & 0.47 & 1.399 & 20.5 & 4.25 & 0.41 \\
+Fixed tier & 1.140 & 13.4 & 1.35 & 0.30 & 1.072 & 24.8 & 4.89 & 0.29 & 1.463 & 12.9 & 1.32 & 0.30 & 1.379 & 24.0 & 4.78 & 0.29 \\
+Max tier & 1.160 & 11.2 & 1.49 & 3.17 & 1.116 & 19.8 & 4.50 & 3.02 & 1.429 & 10.8 & 1.45 & 3.17 & 1.379 & 18.8 & 4.32 & 3.02 \\
+\bottomrule
+\end{tabular}
+\end{table*}
 
-The trained tiers finish within $0.31$~s, so the deadline sets \eqref{eq:feasible} rarely bind. They matter on slower tiers: with stand-in MobileNetV2 tiers of $0.11$ to $2.04$~s on the STM32H747 \cite{stmodelzoo}, Tiny-BEV-Cache meets at least $98\%$ of the deadlines for every remaining contact time, while the same rule without \eqref{eq:feasible} meets $72\%$ when $1\le\tau_n<1.5$~s.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_paired_conf.pdf}
+\caption{Paired gains of Tiny-BEV-Cache over each method, in percent of that method's value, with the tiers trained on each dataset (10 seeds, 95\% confidence intervals). Default: $N=200$, $200$~Mb/s; $75$~Mb/s: $N=400$.}
+\label{fig:paired}
+\end{figure*}
+
+\section{Classifier Tiers Trained on Real Driving Data}
+\label{sec:tiers}
+\emph{Task.} The asset a vehicle needs covers the part of the intersection it is about to drive into. From the recorded ego poses we label each frame with the sector, among $S=40$ sectors of $9^\circ$, of the vehicle's path $25$~m ahead within $8$~s, and drop stopped or slow frames. DAIR-V2X-C gives $4{,}795$ frames in $69$ sequences, with poses from its LiDAR-to-NovAtel-to-world calibration, and nuScenes gives $17{,}488$ frames in $695$ scenes. A tier sees a $64\times64$ BEV grid of $2.5$~m cells with vehicles, vulnerable road users, and vehicle headings from the vehicle-side labels, limited to the same field of view in both datasets, and a $14$-element vector of the vehicle's last second of motion, speed, and yaw rate. In $9.4\%$ of the DAIR-V2X-C frames, the needed sector holds an object that only the roadside sensors see.
+
+\emph{Tiers.} Each network tier has four blocks of a $3\times3$ convolution, a depthwise $3\times3$ convolution, and max pooling, with width $w\in\{4,8,16,32\}$, joined with an embedding of the motion vector ($1.8$M to $63.7$M MACs). From the time per MAC of ST's int8 MobileNetV2 benchmarks on the STM32H747 \cite{stmodelzoo}, we estimate their latencies at $9.9$ to $311.5$~ms; int8 quantization changes $0.9$ to $3.1\%$ of their predictions. A physics tier extrapolates the current speed and yaw rate along an arc, the constant turn rate and velocity model \cite{schubert2008motion}, at almost no cost, and gradient-boosted trees on the motion vector alone serve as a learned motion-only reference. We evaluate by $5$-fold cross-validation grouped by sequence or scene.
+
+
+
+
+
+\emph{Findings.} Table~\ref{tab:tiers} and Fig.~\ref{fig:tiers} give four results.
+(i) On DAIR-V2X-C the tiers form a ladder on turning frames, $46\%$ of the frames: $w=32$ gains $11.7$ points over the physics tier ($95\%$ interval $5.1$ to $17.9$, resampling sequences), while overall top-1 differences stay within the sampling noise of $69$ sequences.
+(ii) The motion-only trees match the networks on DAIR-V2X-C, so with ground-truth objects the object map adds no accuracy we can measure; the networks gain by learning how vehicles move through these intersections.
+(iii) On nuScenes, $74\%$ straight, no tier beats always predicting straight by more than $1.3$ points, and larger networks are no more accurate.
+(iv) The tiers do not transfer: applied to the other dataset, seven of the eight models fall below always predicting straight, so a deployment trains its tiers on local data.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_follower_conf.pdf}
+\caption{Model selection with stand-in MobileNetV2 tiers of $0.11$ to $2.04$~s on the STM32H747, 20 seeds with 95\% confidence bands. (a) Mean tier and (b) deadlines missed by the logit rule and the baselines against the remaining contact time when the request is made. (c) Utility against average backlog of the logit and hard rules for $V$ from $0.1$ to $50$.}
+\label{fig:follower}
+\end{figure*}
+
+\section{Evaluation}
+\label{sec:eval}
+\emph{Setup.} Table~\ref{tab:params} lists the scenario, which follows the urban methodology of 3GPP TR 37.885 \cite{3gpp37885} with SUMO mobility \cite{lopez2018sumo}. Each dataset's five tiers enter through their angular error profiles $p_k(\delta)$, the share of test frames predicted $\delta$ sectors from the true one, as $M_k(o'|o)=p_k((o'-o)\bmod S)$, with the latencies above. We compare with Full-information placement, which knows the true demand and all routes; Cooperative LFU; Direction-agnostic demand tracking; Non-cooperative caching; the logit vehicle rule ($\nu=0.2$); C-MARL, learning-based caching \cite{zhong2020deep} with constrained Q-learning over the tiers; Fixed tier, the largest tier within the budget, with LRU caches; and Max tier, which always runs the largest tier. Every baseline is tuned on separate seeds, and all methods share the traffic, catalogs, and demand changes of each seed, so we report paired differences.
+
+
+
+
+
+
+
+\emph{Utility, tail latency, and backhaul.} Table~\ref{tab:sim} and Fig.~\ref{fig:paired} give the results with the trained tiers. With either set of tiers, Tiny-BEV-Cache has the highest utility of the methods within their budgets, and its gain over each of them, $1.1$ to $3.8\%$, exceeds the $95\%$ confidence interval. The largest gains are in the latency tail and the backhaul load. Full-information placement and Cooperative LFU keep inserting assets as the set of vehicles changes, and those fetches queue on the backhaul: Tiny-BEV-Cache cuts their 99th-percentile latency by $41$ to $46\%$ in the default scenario and $23$ to $33\%$ with scarce backhaul. Full-information placement is therefore an informed reference, not an upper bound; it gains hits ($46.9$ against $43.7\%$ with the DAIR-V2X-C tiers) and loses on load. Against Non-cooperative caching, C-MARL, and Fixed tier, Tiny-BEV-Cache carries $6$ to $22\%$ less backhaul load, and sharing caches with adjacent RSUs raises the hit ratio from $37.5$ to $43.7\%$.
+
+\emph{Energy.} The vehicle rule adapts to the tiers it is given. With the nuScenes tiers, whose larger networks are no more accurate, it uses $0.30$ of its budget, $52\%$ less than the logit rule and $36\%$ less than C-MARL, and Max tier has $3.4\%$ less utility at ten times the energy. With the DAIR-V2X-C tiers it spends more of its budget, where larger networks recognize turns better, and comes within $0.3\%$ of the utility of Max tier with $81\%$ less energy.
+
+\emph{Accuracy bound.} With perfect classifiers, the same placement rule reaches a hit ratio of $0.518$. With the DAIR-V2X-C tiers, $\bar A=0.595$ and the semantic hit ratio is $0.297$, within $4\%$ of $\bar A\cdot0.518$: placing by the reported labels loses little of what the measured accuracy allows, and the remaining gap to perfect requests is a matter of accuracy, not placement.
+
+
+
+\emph{Deadlines on a slow device.} The trained tiers finish within $0.31$~s, so the tier sets \eqref{eq:feasible} rarely bind. They do on slower tiers: Fig.~\ref{fig:follower} replaces the tiers by int8 MobileNetV2 models whose latencies ST measured on the STM32H747 \cite{stmodelzoo}. With the tier sets, the logit rule runs tier $1.25$ on average when $1\le\tau_n<1.5$~s, where only the two smallest tiers fit, and $2.2$ to $2.5$ beyond $3$~s, and it meets at least $98\%$ of the deadlines in every bin. The same rule without \eqref{eq:feasible} meets only $72\%$ when $1\le\tau_n<1.5$~s, and Max tier misses every deadline below $2$~s. As $V$ grows from $0.1$ to $50$, the utility of the logit rule rises from $1.007$ to $1.159$ while its backlog grows about linearly, the $O(1/V)$ and $O(V)$ trade-off of Theorem~\ref{thm:main}; the hard rule is $0.04$ to $0.06$ higher for $V\ge0.35$, which is why we use it. The contraction modulus \eqref{eq:kappa}, evaluated on the simulated traffic, is at most $0.33$ with $N=200$ and $0.60$ with $N=400$, and a vehicle could gain less than $6\times10^{-4}$ of the maximum reward by switching to its exact best response in $99\%$ of the sampled slots.
+
+\emph{When cooperation pays.} With the stand-in tiers and $N=400$, Tiny-BEV-Cache lowers the mean latency of Non-cooperative caching by $6\%$ at $200$~Mb/s, $9\%$ at $100$~Mb/s, and $11\%$ at $50$~Mb/s, and by less than $4\%$ from $500$~Mb/s on, where every method meets at least $99.9\%$ of the deadlines. Inference and the access link take the same time for every method; only the backhaul part of the latency changes. Cooperation adds $4.9$ to $5.6$ points of hit ratio for every density, but the backhaul it saves grows with the number of vehicles, from $-3\%$ with $N=50$ to $7\%$ with $N=400$: with few vehicles, assets inserted for a neighbor are rarely requested again. Placements that ignore the insertion cost do worse here; with $N=50$, Full-information placement loads the backhaul $52\%$ more than Non-cooperative caching. Caching BEV assets thus pays where it is needed, in dense traffic on a constrained backhaul.
+
+\emph{Route disclosure.} Sharing routes beyond the next intersection changes the hit ratio by at most $0.5$ points, since within the planning window a vehicle reaches at most the intersection after its next; vehicles need to reveal only what their position and heading already disclose.
 
 \section{Conclusion}
-Tiny-BEV-Cache couples on-board TinyML inference with cooperative roadside caching of BEV maps. The value of the cache is bounded by the accuracy the vehicles can afford, and a deadline- and energy-aware tier rule with a cooperative placement gave the highest utility within budget, a latency tail $21$ to $45\%$ shorter than full-information placement, and up to $22\%$ less backhaul load, with tiers trained on two real driving datasets. The real data also set limits: the tiers did not transfer between datasets, and on DAIR-V2X-C motion alone predicted the needed sector as well as the networks. Future work will run the tiers on a microcontroller with an on-board detector in the loop.
+When on-board classifiers generate the requests, the value of an edge cache is bounded by the accuracy the vehicles can afford, and the vehicles' energy, their deadlines, and the RSUs' placement have to be designed together. Tiny-BEV-Cache does so with a deadline- and energy-aware tier rule and a cooperative placement that charges for insertions. With tiers trained on two real driving datasets, it gave the highest utility within budget, a latency tail $21$ to $45\%$ shorter than full-information placement, up to $22\%$ less backhaul load, and half the energy of a soft tier rule where larger models did not help. The real data also set limits: the tiers did not transfer between datasets, and on DAIR-V2X-C motion alone predicted the needed sector as well as the networks. Our tiers were fed ground-truth objects, and their latencies are estimates from published benchmarks. Future work will run the tiers on a microcontroller with an on-board detector in the loop, add vehicle-to-vehicle sharing, and evaluate the scheme on the map of a real city.
 
+\balance
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
