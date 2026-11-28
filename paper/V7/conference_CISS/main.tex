@@ -16,7 +16,7 @@
 
 \begin{document}
 
-\title{Tiny-BEV-Cache: Deadline- and Energy-Aware TinyML Inference for Cooperative BEV Caching at Urban Intersections}
+\title{Tiny-BEV-Cache: Deadline- and Energy-Aware TinyML Inference for Cooperative BEV Caching}
 
 \author{\IEEEauthorblockN{Sameh Hosny}
 \IEEEauthorblockA{Electrical and Computer Engineering Department\\
@@ -205,7 +205,7 @@ where the inequality is the definition of $H$. If the accuracy depends on the as
 \mathrm{SH}(\mathbf{X})=\sum_{m,v}w_{m,v}\sum_{o}q_{m,v,o}\,\bar A(o)\,y_{m,o}(\mathbf{X})\le H(q\circ\bar A).\qedhere
 \end{equation*}
 \end{proof}
-No placement, cooperative or not, makes the cache worth more to the vehicles than $\bar A$ times its value with perfect classifiers, so the energy the vehicles spend on accuracy and the cache capacity the RSUs provide are complements.
+Cooperation cannot lift this bound either, so the energy the vehicles spend on accuracy and the cache capacity of the RSUs are complements: more of one does not replace the other.
 
 \begin{table}[t]
 \centering
@@ -330,13 +330,13 @@ Max tier & 1.160 & 11.2 & 1.49 & 3.17 & 1.116 & 19.8 & 4.50 & 3.02 & 1.429 & 10.
 
 \emph{Energy.} The vehicle rule adapts to the tiers it is given. With the nuScenes tiers, the larger networks are no more accurate, so the hard rule rarely pays for them: it uses $0.30$ of its budget, $52\%$ less energy than the logit rule and $36\%$ less than C-MARL. Max tier, which always runs the largest network, has $3.4\%$ less utility at ten times the energy. With the DAIR-V2X-C tiers, the larger networks recognize turns better, so the rule spends more of its budget, and it comes within $0.3\%$ of the utility of Max tier with $81\%$ less energy.
 
-\emph{Accuracy bound.} With perfect classifiers, the same placement rule reaches a hit ratio of $0.518$. With the DAIR-V2X-C tiers, $\bar A=0.595$ and the semantic hit ratio is $0.297$, within $4\%$ of $\bar A$ times the hit ratio with perfect classifiers ($0.308$): placing by the reported labels loses little of what the measured accuracy allows, and the remaining gap to perfect requests is a matter of accuracy, not placement.
+\emph{Accuracy bound.} With perfect classifiers, the same placement rule reaches a hit ratio of $0.518$. With the DAIR-V2X-C tiers, $\bar A=0.595$ and the semantic hit ratio is $0.297$, within $4\%$ of $\bar A$ times the hit ratio with perfect classifiers ($0.308$): placing by the reported labels loses little of what the measured accuracy allows, and the remaining gap to perfect requests comes from the classifiers.
 
 
 
 \emph{Deadlines on a slow device.} The trained tiers finish within $0.31$~s, so the tier sets \eqref{eq:feasible} rarely bind. They do on slower tiers: Fig.~\ref{fig:follower} replaces the tiers by int8 MobileNetV2 models whose latencies ST measured on the STM32H747 \cite{stmodelzoo}. With the tier sets, the logit rule runs tier $1.25$ on average when $1\le\tau_n<1.5$~s, where only the two smallest tiers fit, and $2.2$ to $2.5$ beyond $3$~s, and it meets at least $98\%$ of the deadlines in every bin. The same rule without \eqref{eq:feasible} meets only $72\%$ when $1\le\tau_n<1.5$~s, and Max tier misses every deadline below $2$~s. As $V$ grows from $0.1$ to $50$, the utility of the logit rule rises from $1.007$ to $1.159$ while its backlog grows about linearly, the $O(1/V)$ and $O(V)$ trade-off of Theorem~\ref{thm:main}; the hard rule is $0.04$ to $0.06$ higher for $V\ge0.35$, which is why we use it. The contraction modulus \eqref{eq:kappa}, evaluated on the simulated traffic, is at most $0.33$ with $N=200$ and $0.60$ with $N=400$, and a vehicle could gain less than $6\times10^{-4}$ of the maximum reward by switching to its exact best response in $99\%$ of the sampled slots.
 
-\emph{When cooperation pays.} With the stand-in tiers and $N=400$, Tiny-BEV-Cache lowers the mean latency of Non-cooperative caching by $6\%$ at $200$~Mb/s, $9\%$ at $100$~Mb/s, and $11\%$ at $50$~Mb/s, and by less than $4\%$ from $500$~Mb/s on, where every method meets at least $99.9\%$ of the deadlines. Inference and the access link take the same time for every method; only the backhaul part of the latency changes. Cooperation adds $4.9$ to $5.6$ points of hit ratio for every density, but the backhaul it saves grows with the number of vehicles, from $-3\%$ with $N=50$ to $7\%$ with $N=400$: with few vehicles, assets inserted for a neighbor are rarely requested again. Placements that ignore the insertion cost do worse here; with $N=50$, Full-information placement loads the backhaul $52\%$ more than Non-cooperative caching. Caching BEV assets thus pays where it is needed, in dense traffic on a constrained backhaul.
+\emph{When cooperation pays.} With the stand-in tiers and $N=400$, Tiny-BEV-Cache lowers the mean latency of Non-cooperative caching by $6\%$ at $200$~Mb/s, $9\%$ at $100$~Mb/s, and $11\%$ at $50$~Mb/s, and by less than $4\%$ from $500$~Mb/s on, where every method meets at least $99.9\%$ of the deadlines. Inference and the access link take the same time for every method; only the backhaul part of the latency changes. Cooperation adds $4.9$ to $5.6$ points of hit ratio for every density, but the backhaul it saves grows with the number of vehicles, from $-3\%$ with $N=50$ to $7\%$ with $N=400$: with few vehicles, assets inserted for a neighbor are rarely requested again. Placements that ignore the insertion cost do worse here; with $N=50$, Full-information placement loads the backhaul $52\%$ more than Non-cooperative caching. The gains of caching BEV assets therefore concentrate in dense traffic on a constrained backhaul.
 
 \emph{Route disclosure.} Sharing routes beyond the next intersection changes the hit ratio by at most $0.5$ points, because within the planning window a vehicle reaches at most the intersection after its next. Vehicles therefore need to reveal only their next intersection, which their position and heading already disclose.
 
