@@ -1,0 +1,231 @@
+\begin{thebibliography}{10}
+\expandafter\ifx\csname url\endcsname\relax
+  \def\url#1{\texttt{#1}}\fi
+\expandafter\ifx\csname urlprefix\endcsname\relax\def\urlprefix{URL }\fi
+\expandafter\ifx\csname href\endcsname\relax
+  \def\href#1#2{#2} \def\path#1{#1}\fi
+
+\bibitem{philion2020lift}
+J.~Philion, S.~Fidler, Lift, splat, shoot: Encoding images from arbitrary
+  camera rigs by implicitly unprojecting to {3D}, in: Proc. European Conference
+  on Computer Vision (ECCV), 2020.
+\newblock \href {https://doi.org/10.1007/978-3-030-58568-6_12}
+  {\path{doi:10.1007/978-3-030-58568-6_12}}.
+
+\bibitem{li2022bevformer}
+Z.~Li, W.~Wang, H.~Li, E.~Xie, C.~Sima, T.~Lu, Y.~Qiao, J.~Dai, {BEVFormer}:
+  Learning bird's-eye-view representation from multi-camera images via
+  spatiotemporal transformers, in: Proc. European Conference on Computer Vision
+  (ECCV), 2022, pp. 1--18.
+\newblock \href {https://doi.org/10.1007/978-3-031-20077-9_1}
+  {\path{doi:10.1007/978-3-031-20077-9_1}}.
+
+\bibitem{caesar2020nuscenes}
+H.~Caesar, V.~Bankiti, A.~H. Lang, S.~Vora, V.~E. Liong, Q.~Xu, A.~Krishnan,
+  Y.~Pan, G.~Baldan, O.~Beijbom, nu{S}cenes: A multimodal dataset for
+  autonomous driving, in: Proc. IEEE/CVF Conference on Computer Vision and
+  Pattern Recognition (CVPR), 2020, pp. 11621--11631.
+
+\bibitem{xu2022v2xvit}
+R.~Xu, H.~Xiang, Z.~Tu, X.~Xia, M.-H. Yang, J.~Ma, {V2X-ViT}:
+  Vehicle-to-everything cooperative perception with vision transformer, in:
+  Proc. European Conference on Computer Vision (ECCV), 2022.
+\newblock \href {https://doi.org/10.1007/978-3-031-19842-7_7}
+  {\path{doi:10.1007/978-3-031-19842-7_7}}.
+
+\bibitem{hu2022where2comm}
+Y.~Hu, S.~Fang, Z.~Lei, Y.~Zhong, S.~Chen, {Where2comm}:
+  Communication-efficient collaborative perception via spatial confidence maps,
+  in: Advances in Neural Information Processing Systems (NeurIPS), Vol.~35,
+  2022, pp. 4874--4886.
+
+\bibitem{elghazaly2023hdmaps}
+G.~Elghazaly, R.~Frank, S.~Harvey, S.~Safko, High-definition maps:
+  Comprehensive survey, challenges, and future perspectives, IEEE Open Journal
+  of Intelligent Transportation Systems 4 (2023) 527--550.
+
+\bibitem{park2022aoi}
+S.~Park, C.~Park, S.~Jung, M.~Choi, J.~Kim, Age-of-information aware contents
+  caching and distribution for connected vehicles, arXiv:2210.01536 (2022).
+
+\bibitem{mao2017survey}
+Y.~Mao, C.~You, J.~Zhang, K.~Huang, K.~B. Letaief, A survey on mobile edge
+  computing: The communication perspective, IEEE Communications Surveys \&
+  Tutorials 19~(4) (2017) 2322--2358.
+
+\bibitem{bastug2014living}
+E.~Ba{\c{s}}tu{\u{g}}, M.~Bennis, M.~Debbah, Living on the edge: The role of
+  proactive caching in {5G} wireless networks, IEEE Communications Magazine
+  52~(8) (2014) 82--89.
+
+\bibitem{yu2021mobility}
+Z.~Yu, J.~Hu, G.~Min, Z.~Zhao, W.~Miao, M.~S. Hossain, Mobility-aware proactive
+  edge caching for connected vehicles using federated learning, IEEE
+  Transactions on Intelligent Transportation Systems 22~(8) (2021) 5341--5351.
+
+\bibitem{qiao2020deep}
+G.~Qiao, S.~Leng, S.~Maharjan, Y.~Zhang, N.~Ansari, Deep reinforcement learning
+  for cooperative content caching in vehicular edge computing and networks,
+  IEEE Internet of Things Journal 7~(1) (2020) 247--257.
+
+\bibitem{gunduz2023beyond}
+D.~G{\"u}nd{\"u}z, Z.~Qin, I.~E. Aguerri, H.~S. Dhillon, Z.~Yang, A.~Yener,
+  K.~K. Wong, C.-B. Chae, Beyond transmitting bits: Context, semantics, and
+  task-oriented communications, IEEE Journal on Selected Areas in
+  Communications 41~(1) (2023) 5--41.
+
+\bibitem{warden2019tinyml}
+P.~Warden, D.~Situnayake, {TinyML}: Machine Learning with {TensorFlow} Lite on
+  {Arduino} and Ultra-Low-Power Microcontrollers, O'Reilly Media, 2019.
+
+\bibitem{lin2020mcunet}
+J.~Lin, W.-M. Chen, Y.~Lin, J.~Cohn, C.~Gan, S.~Han, {MCUNet}: Tiny deep
+  learning on {IoT} devices, in: Advances in Neural Information Processing
+  Systems (NeurIPS), Vol.~33, 2020, pp. 11711--11722.
+
+\bibitem{lin2021mcunetv2}
+J.~Lin, W.-M. Chen, H.~Cai, C.~Gan, S.~Han, {MCUNetV2}: Memory-efficient
+  patch-based inference for tiny deep learning, in: Advances in Neural
+  Information Processing Systems (NeurIPS), Vol.~34, 2021, pp. 2346--2358.
+
+\bibitem{basar1999dynamic}
+T.~Ba{\c{s}}ar, G.~J. Olsder, Dynamic Noncooperative Game Theory, 2nd Edition,
+  SIAM, Philadelphia, PA, 1999.
+
+\bibitem{zheng2018stackelberg}
+Z.~Zheng, L.~Song, Z.~Han, G.~Y. Li, H.~V. Poor, A {Stackelberg} game approach
+  to proactive caching in large-scale mobile edge networks, IEEE Transactions
+  on Wireless Communications 17~(8) (2018) 5198--5211.
+
+\bibitem{neely2010stochastic}
+M.~J. Neely, Stochastic Network Optimization with Application to Communication
+  and Queueing Systems, Morgan \& Claypool, 2010.
+
+\bibitem{yu2022dairv2x}
+H.~Yu, Y.~Luo, M.~Shu, Y.~Huo, Z.~Yang, Y.~Shi, Z.~Guo, H.~Li, X.~Hu, J.~Yuan,
+  Z.~Nie, {DAIR-V2X}: A large-scale dataset for vehicle-infrastructure
+  cooperative {3D} object detection, in: Proc. IEEE/CVF Conference on Computer
+  Vision and Pattern Recognition (CVPR), 2022, pp. 21361--21370.
+
+\bibitem{zhong2020deep}
+C.~Zhong, M.~C. Gursoy, S.~Velipasalar, Deep reinforcement learning-based edge
+  caching in wireless networks, IEEE Transactions on Cognitive Communications
+  and Networking 6~(1) (2020) 48--61.
+
+\bibitem{wu2023mobility}
+Q.~Wu, Y.~Zhao, Q.~Fan, P.~Fan, J.~Wang, C.~Zhang, Mobility-aware cooperative
+  caching in vehicular edge computing based on asynchronous federated and deep
+  reinforcement learning, IEEE Journal of Selected Topics in Signal Processing
+  17~(1) (2023) 66--81.
+\newblock \href {https://doi.org/10.1109/JSTSP.2022.3221271}
+  {\path{doi:10.1109/JSTSP.2022.3221271}}.
+
+\bibitem{feng2023proactive}
+B.~Feng, C.~Feng, D.~Feng, Y.~Wu, X.-G. Xia, Proactive content caching scheme
+  in urban vehicular networks, IEEE Transactions on Communications 71~(7)
+  (2023) 4165--4180.
+\newblock \href {https://doi.org/10.1109/TCOMM.2023.3277530}
+  {\path{doi:10.1109/TCOMM.2023.3277530}}.
+
+\bibitem{hong2024hdmap}
+G.~Hong, B.~Yang, W.~Su, H.~Li, Z.~Huang, T.~Taleb, Joint content update and
+  transmission resource allocation for energy-efficient edge caching of high
+  definition map, IEEE Transactions on Vehicular Technology 73~(4) (2024)
+  5902--5914.
+
+\bibitem{xu2022opv2v}
+R.~Xu, H.~Xiang, X.~Xia, X.~Han, J.~Li, J.~Ma, {OPV2V}: An open benchmark
+  dataset and fusion pipeline for perception with vehicle-to-vehicle
+  communication, in: Proc. IEEE International Conference on Robotics and
+  Automation (ICRA), 2022.
+
+\bibitem{zhang2021emp}
+X.~Zhang, A.~Zhang, J.~Sun, X.~Zhu, Y.~E. Guo, F.~Qian, Z.~M. Mao, {EMP}:
+  Edge-assisted multi-vehicle perception, in: Proc. 27th Annual International
+  Conference on Mobile Computing and Networking (MobiCom), 2021.
+
+\bibitem{lin2025edgebev}
+Y.~Lin, H.~Xu, Z.~Yin, G.~Tan, Edge assisted low-latency cooperative {BEV}
+  perception with progressive state estimation, IEEE Transactions on Mobile
+  Computing 24~(4) (2025) 3346--3358.
+
+\bibitem{etsi103301}
+{ETSI}, Intelligent transport systems ({ITS}); facilities layer; infrastructure
+  services; release 2, Technical Specification ETSI TS 103 301 V2.3.1, European
+  Telecommunications Standards Institute (2026).
+
+\bibitem{etsi103324}
+{ETSI}, Intelligent transport system ({ITS}); vehicular communications; basic
+  set of applications; collective perception service; release 2, Technical
+  Specification ETSI TS 103 324 V2.1.1, European Telecommunications Standards
+  Institute (2023).
+
+\bibitem{xu2021chatcache}
+L.~Xu, A.~Iyengar, W.~Shi, {ChatCache}: A hierarchical semantic redundancy
+  cache system for conversational services at edge, in: Proc. IEEE 14th
+  International Conference on Cloud Computing (CLOUD), 2021, pp. 85--95.
+
+\bibitem{banbury2021mlperf}
+C.~Banbury, V.~J. Reddi, P.~Torelli, N.~Jeffries, C.~Kiraly, J.~Holleman,
+  et~al., {MLPerf Tiny} benchmark, in: Proc. Neural Information Processing
+  Systems Track on Datasets and Benchmarks, 2021.
+
+\bibitem{schubert2008motion}
+R.~Schubert, E.~Richter, G.~Wanielik, Comparison and evaluation of advanced
+  motion models for vehicle tracking, in: Proc. 11th International Conference
+  on Information Fusion (FUSION), 2008, pp. 1--6.
+
+\bibitem{lefevre2014survey}
+S.~Lef{\`e}vre, D.~Vasquez, C.~Laugier, A survey on motion prediction and risk
+  assessment for intelligent vehicles, ROBOMECH Journal 1~(1) (2014).
+\newblock \href {https://doi.org/10.1186/s40648-014-0001-z}
+  {\path{doi:10.1186/s40648-014-0001-z}}.
+
+\bibitem{kaul2012realtime}
+S.~Kaul, R.~D. Yates, M.~Gruteser, Real-time status: How often should one
+  update?, in: Proc. IEEE INFOCOM, 2012, pp. 2731--2735.
+
+\bibitem{petit2015pseudonym}
+J.~Petit, F.~Schaub, M.~Feiri, F.~Kargl, Pseudonym schemes in vehicular
+  networks: A survey, IEEE Communications Surveys \& Tutorials 17~(1) (2015)
+  228--255.
+
+\bibitem{kairouz2016discrete}
+P.~Kairouz, K.~Bonawitz, D.~Ramage, Discrete distribution estimation under
+  local privacy, in: Proc. 33rd International Conference on Machine Learning
+  (ICML), 2016, pp. 2436--2444.
+
+\bibitem{mckelvey1995quantal}
+R.~D. McKelvey, T.~R. Palfrey, Quantal response equilibria for normal form
+  games, Games and Economic Behavior 10~(1) (1995) 6--38.
+
+\bibitem{fudenberg1991game}
+D.~Fudenberg, J.~Tirole, Game Theory, MIT Press, Cambridge, MA, 1991.
+
+\bibitem{3gpp37885}
+{3GPP}, Study on evaluation methodology of new vehicle-to-everything ({V2X})
+  use cases for {LTE} and {NR} ({Release} 15), Technical Report TR 37.885
+  V15.3.0, 3rd Generation Partnership Project (Jun. 2019).
+
+\bibitem{3gpp36885}
+{3GPP}, Study on {LTE}-based {V2X} services ({Release} 14), Technical Report TR
+  36.885 V14.0.0, 3rd Generation Partnership Project (Jun. 2016).
+
+\bibitem{lopez2018sumo}
+P.~A. Lopez, M.~Behrisch, L.~Bieker-Walz, J.~Erdmann, Y.-P. Fl{\"o}tter{\"o}d,
+  R.~Hilbrich, L.~L{\"u}cken, J.~Rummel, P.~Wagner, E.~Wie{\ss}ner, Microscopic
+  traffic simulation using {SUMO}, in: Proc. 21st International Conference on
+  Intelligent Transportation Systems (ITSC), 2018, pp. 2575--2582.
+
+\bibitem{sandler2018mobilenetv2}
+M.~Sandler, A.~Howard, M.~Zhu, A.~Zhmoginov, L.-C. Chen, {MobileNetV2}:
+  Inverted residuals and linear bottlenecks, in: Proc. IEEE/CVF Conference on
+  Computer Vision and Pattern Recognition (CVPR), 2018, pp. 4510--4520.
+
+\bibitem{stmodelzoo}
+{STMicroelectronics}, {STM32} {AI} model zoo: {MobileNet} v2 image
+  classification models and benchmarks,
+  \url{https://huggingface.co/STMicroelectronics/mobilenetv2}, accessed Oct.
+  2026.
+
+\end{thebibliography}
