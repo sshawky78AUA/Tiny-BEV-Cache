@@ -35,14 +35,14 @@ def jobs(stage):
             for s in S:
                 J.append((stage, 'tinybev_h', f'budget{bud}', s, dict(H_ins=TH, budget=bud)))
         return J
-    if stage in ('dair', 'dair_scarce', 'dair5', 'dair5_scarce'):
-        fn = 'tiers_intent5_sim.json' if stage.startswith('dair5') else 'tiers_intent_sim.json'
+    if stage in ('dair', 'dair_scarce', 'dair5', 'dair5_scarce', 'nusc5', 'nusc5_scarce'):
+        fn = {'dair5': 'tiers_intent5_sim.json', 'nusc5': 'tiers_nusc5_sim.json'}.get(stage.split('_')[0], 'tiers_intent_sim.json')
         T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'realdata', fn)))
         real = dict(H_ins=TH, acc_override=T['acc'], Mk_override=T['Mk'], d_override=T['d_h7'])
-        cases = {'dair': [('base', {})], 'dair_scarce': [([r, 400], dict(Rbh=r / 8, N=400)) for r in (75, 150)]}[stage.replace('dair5', 'dair')]
+        cases = {'dair': [('base', {})], 'dair_scarce': [([r, 400], dict(Rbh=r / 8, N=400)) for r in (75, 150)]}[stage.replace('dair5', 'dair').replace('nusc5', 'dair')]
         return [(stage, meth, x, s, dict(real, **kw)) for x, kw in cases
                 for meth in (('tinybev_h', 'noncoop', 'coop_lfu', 'oracle', 'agnostic')
-                             + (('tinybev', 'cmarl', 'lru_ft', 'energy_agnostic') if stage.startswith('dair5') else ()))
+                             + (('tinybev', 'cmarl', 'lru_ft', 'energy_agnostic') if stage[:5] in ('dair5', 'nusc5') else ()))
                 for s in S]
     if stage == 'scarce':
         return [(stage, meth, [r, n], s, dict(H_ins=TH, Rbh=r / 8, N=n))

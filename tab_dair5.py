@@ -4,7 +4,7 @@ def load(f):
     for l in open(f):
         s, m, c, seed, r = json.loads(l); R[(str(c), m)].append(r)
     return {k: {q: np.mean([x[q] for x in v]) for q in v[0]} for k, v in R.items()}
-B = load('results5/dair5.jsonl'); S = load('results5/dair5_scarce.jsonl')
+import sys; P = sys.argv[1] if len(sys.argv) > 1 else 'dair5'; B = load(f'results5/{P}.jsonl'); S = load(f'results5/{P}_scarce.jsonl')
 names = [('tinybev_h', 'Tiny-BEV-Cache-H'), ('tinybev', 'Tiny-BEV-Cache'), ('agnostic', 'Direction-agnostic'),
          ('coop_lfu', 'Cooperative LFU'), ('oracle', 'Full-information'), ('noncoop', 'Non-cooperative'),
          ('cmarl', 'C-MARL'), ('lru_ft', 'Fixed tier'), ('energy_agnostic', 'Max tier')]

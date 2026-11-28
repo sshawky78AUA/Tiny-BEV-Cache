@@ -13,7 +13,7 @@ The datasets are not included; download them from their providers.
 | Motion-only baseline | `motion_only.py` | `motion_only.json` |
 | int8 quantization check | `quant_check.py` | printed |
 | Simulator input (confusion profiles, STM32H747 latency estimates) | `make_mk.py tiers_intent`, then `make_mk5.py` | `tiers_intent_sim.json`, `tiers_intent5_sim.json` |
-| Simulations with the measured tiers | `python3 exp_v3.py dair5`, `python3 exp_v3.py dair5_scarce` (repository root) | `results5/*.jsonl` |
+| Simulations with the measured tiers | `python3 exp_v3.py dair5`, `python3 exp_v3.py dair5_scarce`, and `nusc5`, `nusc5_scarce` for the nuScenes tiers (repository root); `python3 paired.py results5/dair5.jsonl base` and `fig_paired.py` give the paired gains | `results5/*.jsonl` |
 
 `tiers_intent_sim.json` and `tiers_intent5_sim.json` are included, so the simulations run without the datasets.
 `dair_sectors.py` holds the calibration helpers that `intent_sectors.py` uses.
