@@ -45,25 +45,25 @@ Y.~Hu, S.~Fang, Z.~Lei, Y.~Zhong, and S.~Chen, ``{Where2comm}:
 
 \bibitem{bastug2014living}
 E.~Ba{\c{s}}tu{\u{g}}, M.~Bennis, and M.~Debbah, ``Living on the edge: The role
-  of proactive caching in {5G} wireless networks,'' \emph{IEEE Communications
-  Magazine}, vol.~52, no.~8, pp. 82--89, 2014.
+  of proactive caching in {5G} wireless networks,'' \emph{IEEE Commun. Mag.},
+  vol.~52, no.~8, pp. 82--89, 2014.
 
 \bibitem{mao2017survey}
 Y.~Mao, C.~You, J.~Zhang, K.~Huang, and K.~B. Letaief, ``A survey on mobile
-  edge computing: The communication perspective,'' \emph{IEEE Communications
-  Surveys \& Tutorials}, vol.~19, no.~4, pp. 2322--2358, 2017.
+  edge computing: The communication perspective,'' \emph{IEEE Commun. Surveys
+  Tuts.}, vol.~19, no.~4, pp. 2322--2358, 2017.
 
 \bibitem{yu2021mobility}
 Z.~Yu, J.~Hu, G.~Min, Z.~Zhao, W.~Miao, and M.~S. Hossain, ``Mobility-aware
   proactive edge caching for connected vehicles using federated learning,''
-  \emph{IEEE Transactions on Intelligent Transportation Systems}, vol.~22,
-  no.~8, pp. 5341--5351, 2021.
+  \emph{IEEE Trans. Intell. Transp. Syst.}, vol.~22, no.~8, pp. 5341--5351,
+  2021.
 
 \bibitem{qiao2020deep}
 G.~Qiao, S.~Leng, S.~Maharjan, Y.~Zhang, and N.~Ansari, ``Deep reinforcement
   learning for cooperative content caching in vehicular edge computing and
-  networks,'' \emph{IEEE Internet of Things Journal}, vol.~7, no.~1, pp.
-  247--257, 2020.
+  networks,'' \emph{IEEE Internet Things J.}, vol.~7, no.~1, pp. 247--257,
+  2020.
 
 \bibitem{warden2019tinyml}
 P.~Warden and D.~Situnayake, \emph{{TinyML}: Machine Learning with {TensorFlow}
@@ -90,8 +90,8 @@ H.~Caesar, V.~Bankiti, A.~H. Lang, S.~Vora, V.~E. Liong, Q.~Xu, A.~Krishnan,
 \bibitem{wu2023mobility}
 Q.~Wu, Y.~Zhao, Q.~Fan, P.~Fan, J.~Wang, and C.~Zhang, ``Mobility-aware
   cooperative caching in vehicular edge computing based on asynchronous
-  federated and deep reinforcement learning,'' \emph{IEEE Journal of Selected
-  Topics in Signal Processing}, vol.~17, no.~1, pp. 66--81, 2023.
+  federated and deep reinforcement learning,'' \emph{IEEE J. Sel. Topics Signal
+  Process.}, vol.~17, no.~1, pp. 66--81, 2023.
 
 \bibitem{park2022aoi}
 S.~Park, C.~Park, S.~Jung, M.~Choi, and J.~Kim, ``Age-of-information aware
@@ -101,8 +101,7 @@ S.~Park, C.~Park, S.~Jung, M.~Choi, and J.~Kim, ``Age-of-information aware
 \bibitem{zheng2018stackelberg}
 Z.~Zheng, L.~Song, Z.~Han, G.~Y. Li, and H.~V. Poor, ``A {Stackelberg} game
   approach to proactive caching in large-scale mobile edge networks,''
-  \emph{IEEE Transactions on Wireless Communications}, vol.~17, no.~8, pp.
-  5198--5211, 2018.
+  \emph{IEEE Trans. Wireless Commun.}, vol.~17, no.~8, pp. 5198--5211, 2018.
 
 \bibitem{banbury2021mlperf}
 C.~Banbury, V.~J. Reddi, P.~Torelli, N.~Jeffries, C.~Kiraly, J.~Holleman
@@ -116,7 +115,7 @@ R.~Schubert, E.~Richter, and G.~Wanielik, ``Comparison and evaluation of
 
 \bibitem{lefevre2014survey}
 S.~Lef{\`e}vre, D.~Vasquez, and C.~Laugier, ``A survey on motion prediction and
-  risk assessment for intelligent vehicles,'' \emph{ROBOMECH Journal}, vol.~1,
+  risk assessment for intelligent vehicles,'' \emph{ROBOMECH J.}, vol.~1,
   no.~1, 2014.
 
 \bibitem{neely2010stochastic}
@@ -126,7 +125,7 @@ M.~J. Neely, \emph{Stochastic Network Optimization with Application to
 
 \bibitem{mckelvey1995quantal}
 R.~D. McKelvey and T.~R. Palfrey, ``Quantal response equilibria for normal form
-  games,'' \emph{Games and Economic Behavior}, vol.~10, no.~1, pp. 6--38, 1995.
+  games,'' \emph{Games Econ. Behav.}, vol.~10, no.~1, pp. 6--38, 1995.
 
 \bibitem{stmodelzoo}
 {STMicroelectronics}, ``{STM32} {AI} model zoo: {MobileNet} v2 image
@@ -148,7 +147,7 @@ P.~A. Lopez, M.~Behrisch, L.~Bieker-Walz, J.~Erdmann, Y.-P. Fl{\"o}tter{\"o}d,
 
 \bibitem{zhong2020deep}
 C.~Zhong, M.~C. Gursoy, and S.~Velipasalar, ``Deep reinforcement learning-based
-  edge caching in wireless networks,'' \emph{IEEE Transactions on Cognitive
-  Communications and Networking}, vol.~6, no.~1, pp. 48--61, 2020.
+  edge caching in wireless networks,'' \emph{IEEE Trans. Cogn. Commun. Netw.},
+  vol.~6, no.~1, pp. 48--61, 2020.
 
 \end{thebibliography}
